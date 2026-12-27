@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>うんち型合わせ</title>
+<meta name="description" content="うんちを同じ形の型にはめる、ひとり用の暇つぶしゲーム">
+<meta name="theme-color" content="#fff3dc">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app" data-screen="title">
+  <section class="screen title-screen" aria-label="タイトル">
+    <header class="brand">
+      <img src="assets/logo.svg" alt="艦長ロゴ" width="1024" height="1330">
+      <h1>うんち<br>型合わせ</h1>
+    </header>
+    <p class="lead">うんちをドラッグして、同じ形の型へ。</p>
+    <div id="levels" class="levels"></div>
+  </section>
+
+  <section class="screen play-screen" aria-label="ゲーム">
+    <header class="hud">
+      <button id="quit" class="quit" type="button">やめる</button>
+      <div class="stat"><span>のこり</span><b id="time">0</b></div>
+      <div class="stat"><span>得点</span><b id="score">0</b></div>
+      <div class="bar"><i id="bar"></i></div>
+    </header>
+    <div id="board" class="board">
+      <div id="molds" class="tray" aria-label="型"></div>
+      <div id="hand" class="hand" aria-label="手札"></div>
+    </div>
+    <button id="reset" class="reset" type="button">リセット<small>型を総入れ替え</small></button>
+    <div id="countdown" class="countdown" aria-live="assertive"></div>
+  </section>
+
+  <section class="screen result-screen" aria-label="結果">
+    <p id="result-level" class="result-level"></p>
+    <div id="result-art" class="result-art"></div>
+    <p class="result-score"><b id="result-score">0</b>点</p>
+    <p id="result-best" class="result-best"></p>
+    <button id="again" class="primary" type="button">もう一度</button>
+    <button id="to-title" class="secondary" type="button">難易度を選ぶ</button>
+  </section>
+</main>
+<script src="js/shapes.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
