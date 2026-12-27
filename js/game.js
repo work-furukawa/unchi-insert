@@ -41,4 +41,15 @@ function resetMolds(game, rng = Math.random) {
   game.molds = molds;
 }
 
-if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds };
+const HIT_RANGE = 0.75; // 正解の型: 中心のずれがこれ未満なら正解（1マス = 1）
+const MISS_RANGE = 0.45; // 違う型: ここまでしっかり重ねたときだけミス
+
+// 離した位置から対象の型を選ぶ。正解の型を優先し、どれでもなければ -1（手札に戻す）
+// distances: うんちの中心から各型の中心までの距離、answer: 正解の型、pointed: 指の下の型（なければ -1）
+function pickMold(distances, answer, pointed) {
+  if (answer >= 0 && (pointed === answer || distances[answer] < HIT_RANGE)) return answer;
+  const nearest = distances.indexOf(Math.min(...distances));
+  return distances[nearest] < MISS_RANGE ? nearest : -1;
+}
+
+if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds, pickMold };

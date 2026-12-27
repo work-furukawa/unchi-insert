@@ -70,7 +70,7 @@ button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 .ghost b { position: absolute; inset: -14px 0 auto; text-align: center; font-size: 30px; color: var(--yellow); -webkit-text-stroke: 6px var(--dark); paint-order: stroke fill; }
 .reset { align-self: center; width: min(100%, 320px); padding: 8px; font-size: 20px; background: var(--yellow); margin-bottom: 6px; flex: none; }
 .reset small { font-size: 12px; margin-left: 10px; }
-.countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 140px; font-weight: 900; color: var(--yellow);
+.countdown { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; font-size: 140px; font-weight: 900; color: var(--yellow);
   -webkit-text-stroke: 18px var(--dark); paint-order: stroke fill; }
 .countdown:empty { display: none; }
 .counting .board { visibility: hidden; }

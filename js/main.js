@@ -3,7 +3,6 @@
   const app = $('app');
   const play = document.querySelector('.play-screen');
   const LOCK_MS = 1000;
-  const SNAP = 0.6; // 型の中心からこの割合（1マス比）以内で離したらはめたとみなす
 
   let level = 'easy';
   let game = null;
@@ -11,6 +10,7 @@
   let left = 0; // 現在の phase の残り ms
   let lockLeft = 0;
   let last = 0;
+  let frame = 0; // 予約中の requestAnimationFrame
   let drag = null;
   let size = 0;
 
@@ -97,7 +97,8 @@
     renderHand();
     layout();
     last = performance.now();
-    requestAnimationFrame(tick);
+    cancelAnimationFrame(frame); // すぐ再開したときに二重に進めない
+    frame = requestAnimationFrame(tick);
   }
 
   function showTime(ms) {
@@ -107,11 +108,8 @@
     play.classList.toggle('hurry', ms <= 5000);
   }
 
-  let running = 0;
   function tick(now) {
     if (phase === 'idle') return;
-    if (running === now) return; // すぐ再開したときに二重に進めない
-    running = now;
     // タブを隠すと呼ばれなくなる。戻ったときの大きな差分は捨てて一時停止扱いにする
     const dt = Math.max(0, now - last);
     last = now;
@@ -133,7 +131,7 @@
       showTime(Math.max(0, left));
       if (left <= 0) return finish();
     }
-    requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
   }
 
   function finish() {
@@ -164,16 +162,18 @@
     drag = null;
   }
 
-  function moldUnder(el) {
+  function moldUnder(el, id, e) {
     const [x, y] = center(el);
-    let found = -1;
-    let min = size * SNAP;
-    [...$('molds').children].forEach((m, i) => {
+    const molds = [...$('molds').children];
+    const distances = molds.map((m) => {
       const [mx, my] = center(m);
-      const dist = Math.hypot(mx - x, my - y);
-      if (dist < min) { min = dist; found = i; }
+      return Math.hypot(mx - x, my - y) / size;
     });
-    return found;
+    const pointed = molds.findIndex((m) => {
+      const r = m.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    return pickMold(distances, game.molds.indexOf(id), pointed);
   }
 
   function celebrate(id, moldEl) {
@@ -206,12 +206,12 @@
     if (!drag || e.pointerId !== drag.pointer) return;
     moveTo(e);
     const { el } = drag;
-    const m = moldUnder(el);
     const h = [...$('hand').children].indexOf(el);
+    const id = game.hand[h];
+    const m = moldUnder(el, id, e);
     cancelDrag();
     if (m < 0) return;
 
-    const id = game.hand[h];
     if (tryPlace(game, h, m)) {
       const moldEl = $('molds').children[m];
       celebrate(id, moldEl);
