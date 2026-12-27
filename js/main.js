@@ -58,7 +58,6 @@
   // 手札と型を同じ大きさにして、画面に収まる最大サイズを選ぶ
   function layout() {
     if (app.dataset.screen !== 'play') return;
-    cancelDrag();
     const board = $('board');
     const w = board.clientWidth - 26;
     const h = board.clientHeight - 60;
@@ -79,6 +78,11 @@
     play.style.setProperty('--size', `${size}px`);
     $('molds').style.setProperty('--cols', best.mc);
     $('hand').style.setProperty('--cols', best.hc);
+    if (drag) { // ドラッグ中に画面サイズが変わっても続けられるよう、元の位置を測り直す
+      drag.el.style.transform = '';
+      drag.home = center(drag.el);
+      follow();
+    }
   }
 
   // --- 進行
@@ -128,6 +132,7 @@
         lockLeft -= dt;
         if (lockLeft <= 0) $('hand').classList.remove('locked');
       }
+      if (drag) track();
       showTime(Math.max(0, left));
       if (left <= 0) return finish();
     }
@@ -164,11 +169,21 @@
   }
 
   // 指があるエリアの型。手札の上にいる間はどの型でもない
-  function targetOf(e) {
+  function areaUnder([x, y], centers) {
     const r = $('hand').getBoundingClientRect();
-    const overHand = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (overHand) return -1;
-    return areaAt([e.clientX, e.clientY], [...$('molds').children].map(center), size);
+    const overHand = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    return overHand ? -1 : areaAt([x, y], centers, size);
+  }
+
+  // 光らせるエリアを更新し、ずれを補正する前のエリアを返す
+  function track() {
+    const centers = [...$('molds').children].map(center);
+    const raw = areaUnder(drag.at, centers);
+    const { target } = drag.area;
+    const distance = target < 0 ? Infinity : areaDistance(drag.at, centers[target], size);
+    drag.area = trackArea(drag.area, raw, distance, performance.now());
+    highlight(drag.area.target);
+    return raw;
   }
 
   function highlight(target) {
@@ -192,27 +207,35 @@
     el.setPointerCapture(e.pointerId);
     el.classList.remove('pop');
     el.classList.add('drag');
-    const [x, y] = center(el);
-    drag = { el, pointer: e.pointerId, x, y };
-    moveTo(e);
+    drag = { el, pointer: e.pointerId, home: center(el), at: [e.clientX, e.clientY], area: noArea() };
+    follow();
   });
 
+  const noArea = () => ({ target: -1, since: performance.now(), leftAt: null });
+
   // どこをつかんでも、うんちの中心を指に合わせる
-  function moveTo(e) {
-    drag.el.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`;
-    highlight(targetOf(e));
+  function follow() {
+    const [x, y] = drag.at;
+    const [hx, hy] = drag.home;
+    drag.el.style.transform = `translate(${x - hx}px, ${y - hy}px)`;
+    return track();
   }
 
   $('hand').addEventListener('pointermove', (e) => {
-    if (drag && e.pointerId === drag.pointer) moveTo(e);
+    if (!drag || e.pointerId !== drag.pointer) return;
+    drag.at = [e.clientX, e.clientY];
+    follow();
   });
 
   $('hand').addEventListener('pointerup', (e) => {
     if (!drag || e.pointerId !== drag.pointer) return;
+    drag.at = [e.clientX, e.clientY];
+    const raw = follow();
     const { el } = drag;
     const h = [...$('hand').children].indexOf(el);
     const id = game.hand[h];
-    const m = targetOf(e);
+    // 光っているエリアで判定する。指が正解のエリアに入った直後なら、そちらを優先する
+    const m = game.molds[raw] === id ? raw : drag.area.target;
     cancelDrag();
     if (m < 0) return;
 
@@ -238,6 +261,10 @@
     if (phase !== 'playing') return;
     resetMolds(game);
     renderMolds();
+    if (drag) {
+      drag.area = noArea();
+      track();
+    }
   });
   $('quit').addEventListener('click', showTitle);
   $('to-title').addEventListener('click', showTitle);

@@ -42,12 +42,28 @@ function resetMolds(game, rng = Math.random) {
 }
 
 const AREA_REACH = 0.9; // 型のエリアが中心から届く範囲（1マス = 1）。隣とは中間で分ける
+const SLIP_REACH = 0.75; // 指がずれても、ここまでなら元のエリアにとどまれる
+const SETTLE_MS = 100; // これだけ同じエリアにいたら、とどまったとみなす（通過中は対象外）
+const SLIP_MS = 120; // ずれを無視する時間。過ぎたら新しいエリアに切り替える
+
+// 型の中心からの距離（1マス = 1、縦横の大きいほう）
+const areaDistance = ([x, y], [cx, cy], size) => Math.max(Math.abs(cx - x), Math.abs(cy - y)) / size;
 
 // 指の位置 [x, y] がどの型のエリアにあるかを返す。どこでもなければ -1
-function areaAt([x, y], centers, size) {
-  const distances = centers.map(([cx, cy]) => Math.max(Math.abs(cx - x), Math.abs(cy - y)) / size);
+function areaAt(point, centers, size) {
+  const distances = centers.map((c) => areaDistance(point, c, size));
   const nearest = distances.indexOf(Math.min(...distances));
   return distances[nearest] < AREA_REACH ? nearest : -1;
 }
 
-if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds, areaAt };
+// 光らせるエリアを更新する。離す瞬間などの小さなずれでは切り替えない
+// prev: { target, since, leftAt }、raw: 今の指の位置のエリア、distance: 指から prev.target の中心までの距離
+function trackArea(prev, raw, distance, now) {
+  if (raw === prev.target) return { ...prev, leftAt: null };
+  const leftAt = prev.leftAt ?? now;
+  const settled = prev.target >= 0 && leftAt - prev.since >= SETTLE_MS;
+  if (settled && distance < SLIP_REACH && now - leftAt < SLIP_MS) return { ...prev, leftAt };
+  return { target: raw, since: now, leftAt: null };
+}
+
+if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds, areaDistance, areaAt, trackArea };

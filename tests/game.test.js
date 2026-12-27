@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { SHAPES } = require('../js/shapes.js');
-const { DIFFICULTIES, createGame, tryPlace, resetMolds, areaAt } = require('../js/game.js');
+const { DIFFICULTIES, createGame, tryPlace, resetMolds, areaAt, trackArea } = require('../js/game.js');
 
 const unique = (a) => new Set(a).size === a.length;
 const paired = (g) => g.hand.some((id) => g.molds.includes(id));
@@ -86,4 +86,19 @@ test('エリア: トレイの少し外は含み、離れた場所と空きマス
   assert.equal(areaAt([100, 20], centers, 100), 0);
   assert.equal(areaAt([100, 400], centers, 100), -1);
   assert.equal(areaAt([210, 210], centers, 100), -1);
+});
+
+test('ずれ: とどまったエリアからの一瞬の小さなずれは無視する', () => {
+  const lit = { target: 0, since: 0, leftAt: null };
+  const slipped = trackArea(lit, 1, 0.65, 500);
+  assert.equal(slipped.target, 0);
+  assert.equal(trackArea(slipped, 1, 0.65, 560).target, 0);
+  assert.equal(trackArea(slipped, 1, 0.65, 621).target, 1);
+  assert.equal(trackArea(slipped, 0, 0.5, 560).leftAt, null);
+});
+
+test('ずれ: 大きく動いたときと、通過中はすぐ切り替わる', () => {
+  assert.equal(trackArea({ target: 0, since: 0, leftAt: null }, 1, 0.8, 500).target, 1);
+  assert.equal(trackArea({ target: 0, since: 450, leftAt: null }, 1, 0.6, 500).target, 1);
+  assert.equal(trackArea({ target: -1, since: 0, leftAt: null }, 1, Infinity, 500).target, 1);
 });
