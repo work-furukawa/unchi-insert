@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { SHAPES } = require('../js/shapes.js');
-const { DIFFICULTIES, createGame, tryPlace, resetMolds, areaAt, trackArea } = require('../js/game.js');
+const { DIFFICULTIES, createGame, tryPlace, resetMolds, areaAt, trackArea, judgeDrop } = require('../js/game.js');
 
 const unique = (a) => new Set(a).size === a.length;
 const paired = (g) => g.hand.some((id) => g.molds.includes(id));
@@ -101,4 +101,18 @@ test('ずれ: 大きく動いたときと、通過中はすぐ切り替わる', 
   assert.equal(trackArea({ target: 0, since: 0, leftAt: null }, 1, 0.8, 500).target, 1);
   assert.equal(trackArea({ target: 0, since: 450, leftAt: null }, 1, 0.6, 500).target, 1);
   assert.equal(trackArea({ target: -1, since: 0, leftAt: null }, 1, Infinity, 500).target, 1);
+});
+
+test('判定: 正解の型は隣のマスに入り込んでいても正解', () => {
+  const centers = [[100, 100], [210, 100]];
+  assert.equal(judgeDrop([175, 100], centers, 100, { answer: 0, target: 1, raw: 1 }), 0);
+  assert.equal(judgeDrop([5, 100], centers, 100, { answer: 0, target: 0, raw: 0 }), 0);
+});
+
+test('判定: 違う型は中心近くだけミス、端なら手札に戻す', () => {
+  const centers = [[100, 100], [210, 100]];
+  assert.equal(judgeDrop([200, 100], centers, 100, { answer: 0, target: 1, raw: 1 }), 1);
+  assert.equal(judgeDrop([210, 100], centers, 100, { answer: -1, target: 1, raw: 1 }), 1);
+  assert.equal(judgeDrop([260, 100], centers, 100, { answer: 0, target: 1, raw: 1 }), -1);
+  assert.equal(judgeDrop([100, 178], centers, 100, { answer: 0, target: -1, raw: -1 }), -1);
 });

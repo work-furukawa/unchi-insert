@@ -234,8 +234,8 @@
     const { el } = drag;
     const h = [...$('hand').children].indexOf(el);
     const id = game.hand[h];
-    // 光っているエリアで判定する。指が正解のエリアに入った直後なら、そちらを優先する
-    const m = game.molds[raw] === id ? raw : drag.area.target;
+    const centers = [...$('molds').children].map(center);
+    const m = judgeDrop(drag.at, centers, size, { answer: game.molds.indexOf(id), target: drag.area.target, raw });
     cancelDrag();
     if (m < 0) return;
 

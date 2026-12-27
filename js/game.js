@@ -41,7 +41,9 @@ function resetMolds(game, rng = Math.random) {
   game.molds = molds;
 }
 
-const AREA_REACH = 0.9; // 型のエリアが中心から届く範囲（1マス = 1）。隣とは中間で分ける
+const AREA_REACH = 1.05; // 型のエリアが中心から届く範囲（1マス = 1）。隣とは中間で分ける
+const HIT_REACH = 0.8; // 正解の型は、隣のエリアに入っていてもここまでなら正解
+const MISS_REACH = 0.45; // 違う型は、ここまで中心に近いときだけミス
 const SLIP_REACH = 0.75; // 指がずれても、ここまでなら元のエリアにとどまれる
 const SETTLE_MS = 100; // これだけ同じエリアにいたら、とどまったとみなす（通過中は対象外）
 const SLIP_MS = 120; // ずれを無視する時間。過ぎたら新しいエリアに切り替える
@@ -66,4 +68,14 @@ function trackArea(prev, raw, distance, now) {
   return { target: raw, since: now, leftAt: null };
 }
 
-if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds, areaDistance, areaAt, trackArea };
+// 離したときの判定。はめる型を返す。どれでもなければ -1（手札に戻す）
+// answer: 正解の型、target: 光っているエリア、raw: 指の真下のエリア（どれも、なければ -1）
+function judgeDrop(point, centers, size, { answer, target, raw }) {
+  if (answer >= 0) {
+    if (target === answer || raw === answer) return answer;
+    if (raw >= 0 && areaDistance(point, centers[answer], size) < HIT_REACH) return answer;
+  }
+  return target >= 0 && areaDistance(point, centers[target], size) < MISS_REACH ? target : -1;
+}
+
+if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds, areaDistance, areaAt, trackArea, judgeDrop };
