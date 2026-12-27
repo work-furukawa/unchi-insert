@@ -41,15 +41,19 @@ function resetMolds(game, rng = Math.random) {
   game.molds = molds;
 }
 
-const HIT_RANGE = 0.75; // 正解の型: 中心のずれがこれ未満なら正解（1マス = 1）
-const MISS_RANGE = 0.45; // 違う型: ここまでしっかり重ねたときだけミス
+// 判定の範囲。うんちと型の中心のずれを、1マス = 1 で表す
+const HIT_RANGE = 0.75; // 正解の型: これ未満なら、違う型に近くても正解
+const TOUCH_RANGE = 1; // 正解の型: 端が触れる程度でも、違う型にしっかり重なっていなければ正解
+const MISS_RANGE = 0.35; // 違う型: これ未満ならしっかり重なっているとみなしてミス
 
-// 離した位置から対象の型を選ぶ。正解の型を優先し、どれでもなければ -1（手札に戻す）
+// 離した位置から対象の型を選ぶ。どれでもなければ -1（手札に戻す）
 // distances: うんちの中心から各型の中心までの距離、answer: 正解の型、pointed: 指の下の型（なければ -1）
 function pickMold(distances, answer, pointed) {
-  if (answer >= 0 && (pointed === answer || distances[answer] < HIT_RANGE)) return answer;
+  const toAnswer = answer >= 0 ? distances[answer] : Infinity;
+  if (toAnswer < HIT_RANGE || (answer >= 0 && pointed === answer)) return answer;
   const nearest = distances.indexOf(Math.min(...distances));
-  return distances[nearest] < MISS_RANGE ? nearest : -1;
+  if (distances[nearest] < MISS_RANGE) return nearest;
+  return toAnswer < TOUCH_RANGE ? answer : -1;
 }
 
 if (typeof module !== 'undefined') module.exports = { DIFFICULTIES, createGame, tryPlace, resetMolds, pickMold };

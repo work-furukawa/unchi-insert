@@ -88,3 +88,10 @@ test('判定: 違う型にしっかり重ねたときだけミス', () => {
   assert.equal(pickMold([1.5, 0.2, 0.9], -1, -1), 1);
   assert.equal(pickMold([1.5, 2], 0, -1), -1);
 });
+
+test('判定: 正解の型に端が触れていれば正解、違う型にしっかり重ねたらミス', () => {
+  assert.equal(pickMold([0.95, 1.6], 0, -1), 0);
+  assert.equal(pickMold([0.8, 0.4], 0, -1), 0);
+  assert.equal(pickMold([0.9, 0.2], 0, -1), 1);
+  assert.equal(pickMold([1.5, 0.4], 0, 1), -1);
+});
