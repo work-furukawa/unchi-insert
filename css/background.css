@@ -1,0 +1,39 @@
+/* 背景。画面全体と設定画面の見本で共用し、--u で絵の大きさを変える */
+[data-bg] { --u: 1px; background-color: #fff3dc; }
+[data-bg="dots"] {
+  background: #fff3dc radial-gradient(#fbe3bb 18%, transparent 19%) 0 0 / calc(var(--u) * 34) calc(var(--u) * 34);
+}
+[data-bg="toilet"] {
+  background:
+    url("../assets/bg/toilet.svg") right calc(var(--u) * 24) bottom calc(var(--u) * 18) / calc(var(--u) * 170) auto no-repeat,
+    url("../assets/bg/toilet-plunger.svg") left calc(var(--u) * 26) bottom calc(var(--u) * 20) / calc(var(--u) * 66) auto no-repeat,
+    url("../assets/bg/toilet-paper.svg") left calc(var(--u) * 30) top 46% / calc(var(--u) * 96) auto no-repeat,
+    url("../assets/bg/toilet-floor.svg") left bottom / calc(var(--u) * 80) auto repeat-x,
+    url("../assets/bg/toilet-wall.svg") 0 0 / calc(var(--u) * 56) auto;
+}
+[data-bg="factory"] {
+  background:
+    url("../assets/bg/factory-belt.svg") left bottom / calc(var(--u) * 240) auto repeat-x,
+    url("../assets/bg/factory-gear.svg") right calc(var(--u) * -54) top 38% / calc(var(--u) * 190) auto no-repeat,
+    url("../assets/bg/factory-gear-small.svg") right calc(var(--u) * 70) top calc(38% + calc(var(--u) * 120)) / calc(var(--u) * 100) auto no-repeat,
+    url("../assets/bg/factory-pipe.svg") left calc(var(--u) * -6) top / calc(var(--u) * 44) auto repeat-y,
+    url("../assets/bg/factory-wall.svg") 0 0 / calc(var(--u) * 120) auto;
+}
+[data-bg="matsuri"] {
+  background:
+    url("../assets/bg/matsuri-lanterns.svg") center top / calc(var(--u) * 240) auto repeat-x,
+    url("../assets/bg/matsuri-stall.svg") right calc(var(--u) * 20) bottom calc(var(--u) * 8) / calc(var(--u) * 190) auto no-repeat,
+    url("../assets/bg/matsuri-curtain.svg") left bottom / calc(var(--u) * 120) auto repeat-x,
+    url("../assets/bg/matsuri-firework.svg") left calc(var(--u) * 16) top 40% / calc(var(--u) * 180) auto no-repeat,
+    url("../assets/bg/matsuri-firework.svg") right calc(var(--u) * 30) top 30% / calc(var(--u) * 120) auto no-repeat,
+    linear-gradient(#ffd2b0, #ffe9c9 45%, #fff0d2);
+}
+
+/* 絵のある背景では、文字の下に淡い下地を敷く */
+#app:not([data-bg="dots"]) :is(.hud, .title-head, .result-text, .settings-head) {
+  background: rgba(255, 250, 240, .9); border-radius: 12px; box-shadow: 0 0 0 7px rgba(255, 250, 240, .9);
+}
+#app:not([data-bg="dots"]) .hand { background: rgba(255, 250, 240, .84); }
+
+/* 小さい画面では、絵を縮めて手札の邪魔にならないようにする */
+@media (max-width: 700px), (max-height: 480px) { #app[data-bg]:not([data-bg="dots"]) { --u: .62px; } }

@@ -8,16 +8,22 @@
 <meta name="theme-color" content="#fff3dc">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/background.css">
 </head>
 <body>
-<main id="app" data-screen="title">
+<main id="app" data-screen="title" data-bg="dots">
   <section class="screen title-screen" aria-label="タイトル">
-    <button class="sound" type="button" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6"/></svg></button>
+    <div class="tools title-tools">
+      <button id="open-settings" class="quit" type="button">設定</button>
+      <button class="sound" type="button" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6"/></svg></button>
+    </div>
+    <div class="title-head">
     <header class="brand">
       <img src="assets/logo.svg" alt="艦長ロゴ" width="1024" height="1330">
       <h1>うんち<br>型合わせ</h1>
     </header>
     <p class="lead">うんちをドラッグして、同じ形の型へ。</p>
+    </div>
     <div id="levels" class="levels"></div>
   </section>
 
@@ -40,17 +46,29 @@
   </section>
 
   <section class="screen result-screen" aria-label="結果">
+    <div class="result-text">
     <p id="result-level" class="result-level"></p>
     <div id="result-art" class="result-art"></div>
     <p class="result-score"><b id="result-score">0</b>点</p>
     <p id="result-best" class="result-best"></p>
+    </div>
     <button id="again" class="primary" type="button">もう一度</button>
     <button id="to-title" class="secondary" type="button">難易度を選ぶ</button>
+  </section>
+
+  <section class="screen settings-screen" aria-label="設定">
+    <h2 class="settings-head">設定</h2>
+    <fieldset class="settings-group">
+      <legend class="settings-head">背景</legend>
+      <div id="backgrounds" class="backgrounds"></div>
+    </fieldset>
+    <button id="close-settings" class="primary" type="button">もどる</button>
   </section>
 </main>
 <script src="js/shapes.js"></script>
 <script src="js/game.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/background.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
