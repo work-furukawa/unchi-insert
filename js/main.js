@@ -41,6 +41,7 @@
 
   function showTitle() {
     phase = 'idle';
+    Sound.stopBgm();
     cancelDrag();
     renderLevels();
     app.dataset.screen = 'title';
@@ -88,6 +89,7 @@
   // --- 進行
   function start(key) {
     level = key;
+    Sound.unlock(); // タップの中で呼ばないと音を出せない
     game = createGame(key);
     phase = 'countdown';
     left = 3000;
@@ -124,6 +126,7 @@
       if ($('countdown').textContent !== text) $('countdown').textContent = text;
       if (left <= 0) {
         phase = 'playing';
+        Sound.startBgm();
         left = DIFFICULTIES[level].seconds * 1000;
         play.classList.remove('counting');
       }
@@ -141,6 +144,7 @@
 
   function finish() {
     phase = 'idle';
+    Sound.stopBgm();
     cancelDrag();
     document.querySelectorAll('.ghost').forEach((g) => g.remove());
     const before = getBest(level);
@@ -241,11 +245,13 @@
 
     if (tryPlace(game, h, m)) {
       const moldEl = $('molds').children[m];
+      Sound.hit();
       celebrate(id, moldEl);
       moldEl.replaceWith(slot(game.molds[m], moldSvg));
       el.replaceWith(slot(game.hand[h], pieceSvg));
       $('score').textContent = game.score;
     } else {
+      Sound.miss();
       lockLeft = LOCK_MS;
       $('hand').classList.add('locked');
     }
@@ -266,6 +272,15 @@
       track();
     }
   });
+  const soundButtons = document.querySelectorAll('.sound');
+  const showMuted = () => soundButtons.forEach((b) => b.setAttribute('aria-pressed', String(!Sound.isMuted())));
+  soundButtons.forEach((b) => b.addEventListener('click', () => {
+    Sound.setMuted(!Sound.isMuted());
+    showMuted();
+  }));
+  showMuted();
+  document.addEventListener('visibilitychange', Sound.onVisibility);
+
   $('quit').addEventListener('click', showTitle);
   $('to-title').addEventListener('click', showTitle);
   $('again').addEventListener('click', () => start(level));

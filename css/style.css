@@ -22,8 +22,14 @@ button { font: inherit; color: inherit; border: 3px solid var(--dark); cursor: p
 button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--dark); }
 button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 
+.sound { width: 42px; height: 38px; padding: 6px; display: grid; place-items: center; flex: none; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--dark); }
+.sound svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sound[aria-pressed="true"] .off, .sound[aria-pressed="false"] .on { display: none; }
+
 /* タイトル */
 .title-screen { align-items: center; justify-content: safe center; gap: clamp(10px, 2.6vh, 24px); overflow-y: auto; }
+.title-screen { position: relative; }
+.title-screen .sound { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
 .brand { display: flex; align-items: center; gap: clamp(12px, 3vw, 24px); }
 .brand img { height: clamp(84px, 20vh, 170px); width: auto; }
 .brand h1 { font-size: clamp(38px, min(12vw, 10vh), 76px); line-height: 1.08; letter-spacing: .02em; font-weight: 900; -webkit-text-stroke: .05em currentColor; }
@@ -44,7 +50,8 @@ button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 /* プレイ */
 .play-screen { gap: 10px; position: relative; }
 .hud { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px 20px; }
-.quit { justify-self: start; font-size: 13px; padding: 8px 14px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--dark); }
+.tools { display: flex; gap: 8px; }
+.quit { font-size: 13px; padding: 8px 14px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--dark); }
 .stat { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
 .stat b { font-size: 32px; line-height: 1; min-width: 1.3em; text-align: right; font-variant-numeric: tabular-nums; }
 .bar { grid-column: 1 / -1; height: 12px; border: 2px solid var(--dark); border-radius: 9px; background: var(--paper); overflow: hidden; }
@@ -91,6 +98,7 @@ button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.1); } }
 @keyframes fit { 25% { transform: scale(1.12); opacity: 1; } to { transform: scale(.7); opacity: 0; } }
 @keyframes shake { 25% { transform: translateX(-9px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); } }
+@media (max-width: 380px) { .hud { column-gap: 10px; } .quit { padding: 8px 9px; } .tools { gap: 6px; } }
 @media (max-height: 480px) { .brand h1 br { display: none; } .levels { grid-template-columns: 1fr 1fr; width: min(100%, 640px); }
   .brand img { height: 72px; } .result-score b { font-size: 60px; } .result-art { width: 72px; } }
 @media (prefers-reduced-motion: reduce) { .pop svg, .locked { animation: none; } }
