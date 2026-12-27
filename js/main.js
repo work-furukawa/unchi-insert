@@ -96,6 +96,7 @@
     lockLeft = 0;
     $('hand').classList.remove('locked');
     $('score').textContent = '0';
+    $('countdown').textContent = '';
     app.dataset.screen = 'play';
     play.classList.add('counting');
     showTime(DIFFICULTIES[key].seconds * 1000);
@@ -123,9 +124,13 @@
 
     if (phase === 'countdown') {
       const text = left > 0 ? String(Math.ceil(left / 1000)) : '';
-      if ($('countdown').textContent !== text) $('countdown').textContent = text;
+      if ($('countdown').textContent !== text) {
+        $('countdown').textContent = text;
+        if (text) Sound.count();
+      }
       if (left <= 0) {
         phase = 'playing';
+        Sound.go();
         Sound.startBgm();
         left = DIFFICULTIES[level].seconds * 1000;
         play.classList.remove('counting');

@@ -60,6 +60,16 @@ function missSound(ctx, out, at) {
   }
 }
 
+// カウントダウン: 3・2・1 で「ポッ」
+function countSound(ctx, out, at) {
+  tone(ctx, out, { type: 'triangle', from: hz(72), at, length: 0.16, volume: 0.45 });
+}
+
+// スタート: 1オクターブ上で「ポーン」
+function goSound(ctx, out, at) {
+  tone(ctx, out, { type: 'triangle', from: hz(84), at, length: 0.5, volume: 0.45 });
+}
+
 function bgmStep(ctx, out, index, at) {
   const melody = BGM.melody[index];
   const bass = BGM.bass[index];
@@ -141,6 +151,8 @@ const Sound = (() => {
   return {
     hit: () => effect(hitSound),
     miss: () => effect(missSound),
+    count: () => effect(countSound),
+    go: () => effect(goSound),
     startBgm,
     stopBgm,
     setMuted,
