@@ -286,6 +286,23 @@
   showMuted();
   document.addEventListener('visibilitychange', Sound.onVisibility);
 
+  function setBackground(key) {
+    app.dataset.bg = key;
+    Background.save(key);
+  }
+  app.dataset.bg = Background.load();
+  $('backgrounds').replaceChildren(...Object.entries(BACKGROUNDS).map(([key, label]) => {
+    const el = document.createElement('label');
+    el.className = 'bg-option';
+    el.innerHTML = `<i data-bg="${key}"></i><span>${label}</span><input type="radio" name="background" value="${key}" aria-label="${label}">`;
+    const input = el.querySelector('input');
+    input.checked = key === app.dataset.bg;
+    input.addEventListener('change', () => setBackground(key));
+    return el;
+  }));
+  $('open-settings').addEventListener('click', () => { app.dataset.screen = 'settings'; });
+  $('close-settings').addEventListener('click', showTitle);
+
   $('quit').addEventListener('click', showTitle);
   $('to-title').addEventListener('click', showTitle);
   $('again').addEventListener('click', () => start(level));
