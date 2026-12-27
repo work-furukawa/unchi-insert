@@ -12,6 +12,7 @@
 <body>
 <main id="app" data-screen="title">
   <section class="screen title-screen" aria-label="タイトル">
+    <button class="sound" type="button" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6"/></svg></button>
     <header class="brand">
       <img src="assets/logo.svg" alt="艦長ロゴ" width="1024" height="1330">
       <h1>うんち<br>型合わせ</h1>
@@ -22,7 +23,10 @@
 
   <section class="screen play-screen" aria-label="ゲーム">
     <header class="hud">
-      <button id="quit" class="quit" type="button">やめる</button>
+      <div class="tools">
+        <button id="quit" class="quit" type="button">やめる</button>
+        <button class="sound" type="button" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6"/></svg></button>
+      </div>
       <div class="stat"><span>のこり</span><b id="time">0</b></div>
       <div class="stat"><span>得点</span><b id="score">0</b></div>
       <div class="bar"><i id="bar"></i></div>
@@ -46,6 +50,7 @@
 </main>
 <script src="js/shapes.js"></script>
 <script src="js/game.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
