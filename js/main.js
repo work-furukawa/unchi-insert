@@ -61,7 +61,7 @@
     if (app.dataset.screen !== 'play') return;
     const board = $('board');
     const w = board.clientWidth - 26;
-    const h = board.clientHeight - 60;
+    const h = board.clientHeight - 66; // トレイと手札の余白と、その間のすき間
     const gap = 10;
     let best = { size: 0, empty: 0 };
     for (let mc = 1; mc <= game.molds.length; mc++) {
@@ -181,7 +181,11 @@
   function areaUnder([x, y], centers) {
     const r = $('hand').getBoundingClientRect();
     const overHand = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    return overHand ? -1 : areaAt([x, y], centers, size);
+    if (overHand) return -1;
+    // トレイの中と、トレイから手札までの間は、必ず一番近い型のエリアにする
+    const t = $('molds').getBoundingClientRect();
+    const near = x >= t.left && x <= t.right && y >= t.top && y <= r.top;
+    return areaAt([x, y], centers, size, near ? Infinity : undefined);
   }
 
   // 光らせるエリアを更新し、ずれを補正する前のエリアを返す

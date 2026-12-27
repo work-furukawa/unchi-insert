@@ -52,10 +52,10 @@ const SLIP_MS = 120; // ずれを無視する時間。過ぎたら新しいエ�
 const areaDistance = ([x, y], [cx, cy], size) => Math.max(Math.abs(cx - x), Math.abs(cy - y)) / size;
 
 // 指の位置 [x, y] がどの型のエリアにあるかを返す。どこでもなければ -1
-function areaAt(point, centers, size) {
+function areaAt(point, centers, size, reach = AREA_REACH) {
   const distances = centers.map((c) => areaDistance(point, c, size));
   const nearest = distances.indexOf(Math.min(...distances));
-  return distances[nearest] < AREA_REACH ? nearest : -1;
+  return distances[nearest] < reach ? nearest : -1;
 }
 
 // 光らせるエリアを更新する。離す瞬間などの小さなずれでは切り替えない
