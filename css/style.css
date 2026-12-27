@@ -56,6 +56,7 @@ button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 .tray { background: var(--tray); border: 3px solid var(--dark); box-shadow: inset 0 4px 0 #cf9468, inset 0 -5px 0 var(--tray-edge), 0 5px 0 var(--dark); }
 .slot { width: var(--size); height: var(--size); }
 .slot svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.tray .target { border-radius: 16px; background: var(--yellow); box-shadow: 0 0 0 5px var(--yellow); }
 .hand .slot { touch-action: none; cursor: grab; border-radius: 18px; }
 .hand .slot svg { filter: drop-shadow(0 4px 0 rgba(90, 46, 26, .22)); }
 .slot.drag { position: relative; z-index: 10; cursor: grabbing; }

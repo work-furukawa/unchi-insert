@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { SHAPES } = require('../js/shapes.js');
-const { DIFFICULTIES, createGame, tryPlace, resetMolds, pickMold } = require('../js/game.js');
+const { DIFFICULTIES, createGame, tryPlace, resetMolds, areaAt } = require('../js/game.js');
 
 const unique = (a) => new Set(a).size === a.length;
 const paired = (g) => g.hand.some((id) => g.molds.includes(id));
@@ -72,26 +72,18 @@ test('手札が全部ペアのときのリセットでもペアが残る', () =>
   }
 });
 
-// distances は型の中心までの距離（1マス = 1）。隣の型とは約1.1離れている
-test('判定: 正解の型に重なっていれば、隣の型のほうが近くても正解', () => {
-  assert.equal(pickMold([0.2, 0.9], 0, -1), 0);
-  assert.equal(pickMold([0.7, 0.4], 0, -1), 0);
+test('エリア: マスの隅でも、隣との中間までその型のエリア', () => {
+  const centers = [[100, 100], [210, 100], [100, 210]]; // 1マス100、すき間10
+  assert.equal(areaAt([100, 100], centers, 100), 0);
+  assert.equal(areaAt([52, 148], centers, 100), 0);
+  assert.equal(areaAt([154, 100], centers, 100), 0);
+  assert.equal(areaAt([156, 100], centers, 100), 1);
+  assert.equal(areaAt([100, 156], centers, 100), 2);
 });
 
-test('判定: 指が正解の型の上なら、うんちの中心が離れていても正解', () => {
-  assert.equal(pickMold([0.95, 1.4], 0, 0), 0);
-});
-
-test('判定: 違う型にしっかり重ねたときだけミス', () => {
-  assert.equal(pickMold([1.1, 0.1], 0, 1), 1);
-  assert.equal(pickMold([1.5, 0.55], 0, 1), -1);
-  assert.equal(pickMold([1.5, 0.2, 0.9], -1, -1), 1);
-  assert.equal(pickMold([1.5, 2], 0, -1), -1);
-});
-
-test('判定: 正解の型に端が触れていれば正解、違う型にしっかり重ねたらミス', () => {
-  assert.equal(pickMold([0.95, 1.6], 0, -1), 0);
-  assert.equal(pickMold([0.8, 0.4], 0, -1), 0);
-  assert.equal(pickMold([0.9, 0.2], 0, -1), 1);
-  assert.equal(pickMold([1.5, 0.4], 0, 1), -1);
+test('エリア: トレイの少し外は含み、離れた場所と空きマスは含まない', () => {
+  const centers = [[100, 100], [210, 100], [100, 210]];
+  assert.equal(areaAt([100, 20], centers, 100), 0);
+  assert.equal(areaAt([100, 400], centers, 100), -1);
+  assert.equal(areaAt([210, 210], centers, 100), -1);
 });

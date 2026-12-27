@@ -160,20 +160,19 @@
     drag.el.classList.remove('drag');
     drag.el.style.transform = '';
     drag = null;
+    highlight(-1);
   }
 
-  function moldUnder(el, id, e) {
-    const [x, y] = center(el);
-    const molds = [...$('molds').children];
-    const distances = molds.map((m) => {
-      const [mx, my] = center(m);
-      return Math.hypot(mx - x, my - y) / size;
-    });
-    const pointed = molds.findIndex((m) => {
-      const r = m.getBoundingClientRect();
-      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    });
-    return pickMold(distances, game.molds.indexOf(id), pointed);
+  // 指があるエリアの型。手札の上にいる間はどの型でもない
+  function targetOf(e) {
+    const r = $('hand').getBoundingClientRect();
+    const overHand = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (overHand) return -1;
+    return areaAt([e.clientX, e.clientY], [...$('molds').children].map(center), size);
+  }
+
+  function highlight(target) {
+    [...$('molds').children].forEach((m, i) => m.classList.toggle('target', i === target));
   }
 
   function celebrate(id, moldEl) {
@@ -193,10 +192,16 @@
     el.setPointerCapture(e.pointerId);
     el.classList.remove('pop');
     el.classList.add('drag');
-    drag = { el, pointer: e.pointerId, x: e.clientX, y: e.clientY };
+    const [x, y] = center(el);
+    drag = { el, pointer: e.pointerId, x, y };
+    moveTo(e);
   });
 
-  const moveTo = (e) => { drag.el.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`; };
+  // どこをつかんでも、うんちの中心を指に合わせる
+  function moveTo(e) {
+    drag.el.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`;
+    highlight(targetOf(e));
+  }
 
   $('hand').addEventListener('pointermove', (e) => {
     if (drag && e.pointerId === drag.pointer) moveTo(e);
@@ -204,11 +209,10 @@
 
   $('hand').addEventListener('pointerup', (e) => {
     if (!drag || e.pointerId !== drag.pointer) return;
-    moveTo(e);
     const { el } = drag;
     const h = [...$('hand').children].indexOf(el);
     const id = game.hand[h];
-    const m = moldUnder(el, id, e);
+    const m = targetOf(e);
     cancelDrag();
     if (m < 0) return;
 
