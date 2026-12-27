@@ -116,3 +116,9 @@ test('判定: 違う型は中心近くだけミス、端なら手札に戻す', 
   assert.equal(judgeDrop([260, 100], centers, 100, { answer: 0, target: 1, raw: 1 }), -1);
   assert.equal(judgeDrop([100, 178], centers, 100, { answer: 0, target: -1, raw: -1 }), -1);
 });
+
+test('エリア: 範囲を広げると、空きマスや離れた場所でも一番近い型になる', () => {
+  const centers = [[100, 100], [210, 100], [100, 210]];
+  assert.equal(areaAt([205, 215], centers, 100, Infinity), 2);
+  assert.equal(areaAt([100, 400], centers, 100, Infinity), 2);
+});

@@ -49,7 +49,8 @@ button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 .level:nth-child(5) { background: var(--choco); color: var(--cream); }
 
 /* プレイ */
-.play-screen { gap: 10px; position: relative; }
+/* 大きい画面でも型・手札・リセットが離れないよう、高さを抑えて中央に置く */
+.play-screen { gap: 10px; position: relative; max-height: 760px; top: max(0px, calc((100vh - 760px) / 2)); }
 .hud { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px 20px; }
 .tools { display: flex; gap: 8px; }
 .quit { font-size: 13px; padding: 8px 14px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--dark); }
@@ -59,7 +60,7 @@ button:focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
 .bar i { display: block; height: 100%; background: var(--yellow); transform-origin: left; }
 .hurry .bar i { background: var(--pink); }
 .hurry #time { color: #c92f43; }
-.board { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+.board { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
 .tray, .hand { display: grid; justify-content: center; gap: var(--gap); grid-template-columns: repeat(var(--cols), var(--size)); padding: 10px; border-radius: 24px; }
 .tray { background: var(--tray); border: 3px solid var(--dark); box-shadow: inset 0 4px 0 #cf9468, inset 0 -5px 0 var(--tray-edge), 0 5px 0 var(--dark); }
 .slot { width: var(--size); height: var(--size); }
